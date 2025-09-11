@@ -4,6 +4,7 @@ import random
 
 WINDOW_SIZE = (600, 600)
 PIXEL_SIZE = 10
+score = 0
 
 # Colisão entre objetos (verifica se as duas posições são iguais)
 def collision(pos1, pos2):
@@ -21,32 +22,63 @@ def random_on_grid():
 
 # Reinicia o jogo, reposicionando a cobra e a maçã
 def restart_game():
-    global snake_pos, apple_pos, snake_direction
+    global snake_pos, apple_pos, snake_direction, score
     snake_pos = [(250, 50), (240, 50), (230, 50)]
     snake_direction = K_RIGHT
     apple_pos = random_on_grid()
+    score = 0
 
-pygame.init() # Inicia o pygame
-screen = pygame.display.set_mode(WINDOW_SIZE) # Cria a janela do jogo com tamanho definido
-pygame.display.set_caption('Snake') # Define o título da janela
+# Mostra o score na tela
+def show_score(choice, color, font, size):
+    score_font = pygame.font.SysFont(font, size)
+    score_surface = score_font.render('Score: ' + str(score), True, color)
+    score_rect = score_surface.get_rect()
+    if choice == 1:
+        score_rect.midtop = (WINDOW_SIZE[0] // 10, 15)  # canto superior esquerdo
+    else:
+        score_rect.midtop = (WINDOW_SIZE[0] // 2, PIXEL_SIZE)  # topo central
+    screen.blit(score_surface, score_rect)
+
+# Menu inicial e ao morrer
+def menu():
+    menu_font = pygame.font.SysFont('consolas', 40)
+    menu_surface = menu_font.render('Pressione ENTER para Jogar', True, (255, 255, 255))
+    menu_rect = menu_surface.get_rect(center=(WINDOW_SIZE[0] // 2, WINDOW_SIZE[1] // 2))
+
+    while True:
+        screen.fill((0, 0, 0))
+        screen.blit(menu_surface, menu_rect)
+        pygame.display.update()
+
+        for event in pygame.event.get():
+            if event.type == QUIT:
+                pygame.quit()
+                quit()
+            elif event.type == KEYDOWN:
+                if event.key == K_RETURN:  # ENTER começa o jogo
+                    return
+
+# Inicialização do Pygame
+pygame.init()
+screen = pygame.display.set_mode(WINDOW_SIZE)
+pygame.display.set_caption('Snake')
 
 # Cobra
-snake_pos = [(250, 50), (240, 50), (230, 50)]
 snake_surface = pygame.Surface((PIXEL_SIZE, PIXEL_SIZE))
-snake_surface.fill((255, 255, 255))
-snake_direction = K_RIGHT
+snake_surface.fill((0, 255, 0))  # verde
 
 # Maçã
 apple_surface = pygame.Surface((PIXEL_SIZE, PIXEL_SIZE))
-apple_surface.fill((255, 0, 0))
-apple_pos = random_on_grid()
+apple_surface.fill((255, 0, 0))  # vermelho
 
 clock = pygame.time.Clock()
 FPS = 60
-
-# Controle de tempo da cobra
 move_delay = 50  # milissegundos entre movimentos da cobra
 last_move = pygame.time.get_ticks()
+
+# Chama o menu inicial
+menu()
+restart_game()  # inicia o jogo
 
 while True:
     clock.tick(FPS)
@@ -58,7 +90,7 @@ while True:
             pygame.quit()
             quit()
         elif event.type == KEYDOWN:
-            # Implementação do WASD
+            # WASD
             if event.key == K_w and snake_direction != K_DOWN:
                 snake_direction = K_UP
             elif event.key == K_s and snake_direction != K_UP:
@@ -67,7 +99,7 @@ while True:
                 snake_direction = K_LEFT
             elif event.key == K_d and snake_direction != K_LEFT:
                 snake_direction = K_RIGHT
-            # Controle pelas SETAS
+            # Setas
             elif event.key == K_UP and snake_direction != K_DOWN:
                 snake_direction = K_UP
             elif event.key == K_DOWN and snake_direction != K_UP:
@@ -81,7 +113,7 @@ while True:
     if current_time - last_move > move_delay:
         last_move = current_time
 
-        # Atualiza o corpo da cobra
+        # Atualiza corpo
         for i in range(len(snake_pos) - 1, 0, -1):
             snake_pos[i] = snake_pos[i - 1]
 
@@ -101,20 +133,25 @@ while True:
         if collision(snake_pos[0], apple_pos):
             snake_pos.append((-10, -10))
             apple_pos = random_on_grid()
+            score += 1
 
-        # Colisão com o próprio corpo
+        # Checa se morreu
+        died = False
         for segment in snake_pos[1:]:
             if collision(snake_pos[0], segment):
-                restart_game()
+                died = True
                 break
-
-        # Colisão com limites da tela
         if off_limits(snake_pos[0]):
-            restart_game()
+            died = True
 
-    # Mostrar os elementos da tela
+        if died:
+            menu()         # mostra menu ao morrer
+            restart_game() # reinicia o jogo
+
+    # Tela
     screen.fill((0, 0, 0))
     screen.blit(apple_surface, apple_pos)
     for pos in snake_pos:
         screen.blit(snake_surface, pos)
+    show_score(1, (255, 255, 255), 'consolas', 20)
     pygame.display.update()
