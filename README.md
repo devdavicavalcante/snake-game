@@ -46,6 +46,11 @@ python snake.py
 **5**. Sempre que morrer, o menu será exibido novamente e o score será resetado.
 
 ---
+# 📸 Imagens do Jogo
+![Snake Game](images/snake_screenshot_menu.png)
+![Snake Game](images/snake_screenshot.png)
+
+---
 # 📂 Estrutura do projeto
 
 ```
@@ -53,6 +58,7 @@ snake/
 ├─ snake.py             # Código principal do jogo
 ├─ README.md            # Este arquivo
 └─ images/              # Pasta opcional para screenshots
+   └─ snake_screenshot_menu.png
    └─ snake_screenshot.png
 ```
 ---
