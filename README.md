@@ -47,7 +47,10 @@ python snake.py
 
 ---
 # 📸 Imagens do Jogo
+*Menu do jogo*
 ![Snake Game](images/snake_screenshot_menu.png)
+
+*Imagem do jogo*
 ![Snake Game](images/snake_screenshot.png)
 
 ---
