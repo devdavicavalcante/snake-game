@@ -47,11 +47,12 @@ python snake.py
 
 ---
 # 📸 Imagens do Jogo
-*Menu do jogo*
-![Snake Game](images/snake_screenshot_menu.png)
+### 🎮 Menu do Jogo
+![Menu do Snake Game](images/snake_screenshot_menu.png)
 
-*Imagem do jogo*
-![Snake Game](images/snake_screenshot.png)
+### 🐍 Imagem do Jogo
+![Gameplay do Snake Game](images/snake_screenshot.png)
+
 
 ---
 # 📂 Estrutura do projeto
